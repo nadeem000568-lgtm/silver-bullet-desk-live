@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT Silver Bullet Signal Desk</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192232;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bc;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .app { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+    .topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .title { font-size: 16px; font-weight: 700; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.active { background: rgba(34, 197, 94, 0.16); color: var(--green); border-color: rgba(34, 197, 94, 0.4); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: grid; gap: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .inst-row { display: flex; gap: 8px; }
+    .inst-btn {
+      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 600; cursor: pointer;
+    }
+    .inst-btn.active { background: var(--accent); color: #061018; border-color: var(--accent); }
+    label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 13px;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .btn {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--accent); color: #061018; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn.secondary { background: var(--card-2); color: var(--text); }
+    .btn.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .stat-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .stat-val { font-weight: 700; color: var(--green); }
+    .checks { display: grid; gap: 6px; font-size: 13px; }
+    .checks label { display: flex; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
+    .checks input { width: auto; }
+    .trades { display: grid; gap: 8px; }
+    .trade-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <div class="title">ICT Silver Bullet Signal Desk</div>
+        <div class="muted" id="pktClock">PKT: --:--:--</div>
+      </div>
+      <div class="badge" id="sbBadge">Silver Bullet Window (11:00 PM - 12:00 AM PKT): Checking...</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Instrument & Setup</span>
+          <span class="muted" id="activeInstLabel">USTECc</span>
+        </div>
+        <div class="inst-row">
+          <button class="inst-btn active" onclick="setInst('USTECc', this)">USTECc</button>
+          <button class="inst-btn" onclick="setInst('US 500', this)">US 500</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" class="chk" /> Entry strictly inside 11:00 PM - 12:00 AM PKT window</label>
+          <label><input type="checkbox" class="chk" /> Fair Value Gap / Order Block / Propulsion Block aligned</label>
+          <label><input type="checkbox" class="chk" /> MSNR / liquidity level respected</label>
+        </div>
+        <label>
+          Setup Notes
+          <textarea id="setupNotes" placeholder="Bias, liquidity draw, entry zone, hold plan..."></textarea>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Risk Calculator</span></div>
+        <div class="grid-2" style="gap: 8px;">
+          <label>Account ($)<input type="number" id="bal" value="1000" oninput="calcRisk()" /></label>
+          <label>Risk (%)<input type="number" id="riskPct" value="1" step="0.1" oninput="calcRisk()" /></label>
+        </div>
+        <div class="grid-2" style="gap: 8px;">
+          <label>Stop Loss (pts/pips)<input type="number" id="slPts" value="25" step="0.5" oninput="calcRisk()" /></label>
+          <label>Pip/Point Value ($/unit)<input type="number" id="pipVal" value="1" step="0.1" oninput="calcRisk()" /></label>
+        </div>
+        <div class="stat-box">
+          <span>Max Risk Amount</span>
+          <span class="stat-val" id="riskAmt">$10.00</span>
+        </div>
+        <div class="stat-box">
+          <span>Suggested Size (units/lots)</span>
+          <span class="stat-val" id="posSize">0.40</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Trade Journal</span></div>
+      <div class="grid-2" style="gap: 8px;">
+        <label>Direction
+          <select id="dir">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+        </label>
+        <label>Result / R
+          <input type="text" id="res" placeholder="e.g. +2R or SL" />
+        </label>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn" onclick="addTrade()">Log Trade</button>
+        <button class="btn secondary" onclick="clearForm()">Clear Notes</button>
+      </div>
+      <div class="trades" id="tradeList"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentInst = 'USTECc';
+    const STORAGE_KEY = 'ict_sb_desk_v1';
+
+    function setInst(inst, el) {
+      currentInst = inst;
+      document.getElementById('activeInstLabel').textContent = inst;
+      document.querySelectorAll('.inst-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function calcRisk() {
+      const bal = parseFloat(document.getElementById('bal').value) || 0;
+      const riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
+      const sl = parseFloat(document.getElementById('slPts').value) || 1;
+      const pipVal = parseFloat(document.getElementById('pipVal').value) || 1;
+      const amt = (bal * riskPct) / 100;
+      const size = sl > 0 && pipVal > 0 ? amt / (sl * pipVal) : 0;
+      document.getElementById('riskAmt').textContent = '$' + amt.toFixed(2);
+      document.getElementById('posSize').textContent = size.toFixed(2);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const pktStr = now.toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi', hour12: true });
+      document.getElementById('pktClock').textContent = 'PKT: ' + pktStr;
+
+      const hr24 = parseInt(now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', hour12: false }), 10);
+      const badge = document.getElementById('sbBadge');
+      if (hr24 === 23) {
+        badge.textContent = 'Silver Bullet Entry Window LIVE (11:00 PM - 12:00 AM PKT)';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = 'Outside Entry Window (Active: 11:00 PM - 12:00 AM PKT)';
+        badge.classList.remove('active');
+      }
+    }
+
+    function getTrades() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveTrades(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderTrades();
+    }
+
+    function addTrade() {
+      const dir = document.getElementById('dir').value;
+      const res = document.getElementById('res').value.trim() || 'Open';
+      const notes = document.getElementById('setupNotes').value.trim();
+      const now = new Date().toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' });
+      const list = getTrades();
+      list.unshift({ id: Date.now(), inst: currentInst, dir, res, notes, time: now });
+      saveTrades(list);
+      document.getElementById('res').value = '';
+    }
+
+    function deleteTrade(id) {
+      saveTrades(getTrades().filter(t => t.id !== id));
+    }
+
+    function renderTrades() {
+      const box = document.getElementById('tradeList');
+      const list = getTrades();
+      if (!list.length) {
+        box.innerHTML = '<div class="muted">No trades logged yet.</div>';
+        return;
+      }
+      box.innerHTML = list.map(t => `
+        <div class="trade-item">
+          <div>
+            <strong>${t.inst}</strong> · <span>${t.dir}</span> · <strong>${t.res}</strong> <span class="muted">(${t.time} PKT)</span>
+            ${t.notes ? `<div class="muted">${t.notes}</div>` : ''}
+          </div>
+          <button class="btn danger" onclick="deleteTrade(${t.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function clearForm() {
+      document.getElementById('setupNotes').value = '';
+      document.querySelectorAll('.chk').forEach(c => c.checked = false);
+    }
+
+    calcRisk();
+    updateClock();
+    renderTrades();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
